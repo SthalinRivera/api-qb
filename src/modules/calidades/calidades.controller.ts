@@ -1,3 +1,4 @@
+import { ListQueryDto } from '../../common/dto/list-query.dto';
 import { Controller, Get, Post, Body, Patch, Param, Query, ParseIntPipe, Put, Req, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { CalidadesService } from './calidades.service';
@@ -32,10 +33,10 @@ export class CalidadesController {
 
   @Get()
   @ApiOperation({ summary: 'Listar calidades de la empresa del usuario' })
-  async findAll(@Query('estado') estado?: string, @Req() req?: any) {
+  async findAll(@Query() query: ListQueryDto, @Req() req?: any) {
     const profile = await this.getProfile(req);
-    const estadoBool = estado === 'true' ? true : estado === 'false' ? false : undefined;
-    return this.calidadesService.findAll(profile.id_empresa, estadoBool);
+    const estadoBool = query.estado === 'true' ? true : query.estado === 'false' ? false : undefined;
+    return this.calidadesService.findAll(profile.id_empresa, estadoBool, query);
   }
 
   @Get(':id')

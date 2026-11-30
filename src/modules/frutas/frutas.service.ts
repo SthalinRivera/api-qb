@@ -1,3 +1,5 @@
+import { paginate } from '../../common/shared/pagination';
+import { ListQueryDto } from '../../common/dto/list-query.dto';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../config/prisma/prisma.service';
 import { CreateFrutaDto } from './dto/create-fruta.dto';
@@ -24,14 +26,16 @@ export class FrutasService {
     });
   }
 
-  async findAll(estado?: boolean) {
+  async findAll(estado?: boolean, query: ListQueryDto = new ListQueryDto()) {
     const where: any = {};
     if (estado !== undefined) where.estado = estado;
-    return this.prisma.scoped.frutas.findMany({
+    if (query.buscar) where.nombre = { contains: query.buscar, mode: 'insensitive' };
+    return paginate(query, range => this.prisma.scoped.frutas.findMany({
+      ...range,
       where,
       include: { empresas: true, variedades: true },
-      orderBy: { nombre: 'asc' },
-    });
+      orderBy: [{ nombre: 'asc' }, { id_fruta: 'asc' }],
+    }), () => this.prisma.scoped.frutas.count({ where }));
   }
 
   async findOne(id: number) {

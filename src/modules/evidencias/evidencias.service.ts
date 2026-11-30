@@ -1,3 +1,5 @@
+import { paginate } from '../../common/shared/pagination';
+import { ListQueryDto } from '../../common/dto/list-query.dto';
 // src/modules/evidencias/evidencias.service.ts
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../config/prisma/prisma.service';
@@ -10,16 +12,17 @@ export class EvidenciasService {
     private r2Service: R2Service,
   ) {}
 
-  async findAll(empresaId: number) {
-    return this.prisma.scoped.evidencias.findMany({
+  async findAll(empresaId: number, query: ListQueryDto = new ListQueryDto()) {
+    return paginate(query, range => this.prisma.scoped.evidencias.findMany({
+      ...range,
       where: { id_empresa: empresaId },
       include: {
         usuarios: {
           select: { nombres: true, apellidos: true },
         },
       },
-      orderBy: { created_at: 'desc' },
-    });
+      orderBy: [{ created_at: 'desc' }, { id_evidencia: 'asc' }],
+    }), () => this.prisma.scoped.evidencias.count({ where: { id_empresa: empresaId } }));
   }
 
   async findByEntity(tipoEntidad: string, idEntidad: number) {

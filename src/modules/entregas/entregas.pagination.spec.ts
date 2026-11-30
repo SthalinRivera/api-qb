@@ -67,7 +67,7 @@ describe('Listado paginado de entregas', () => {
       data: [],
       total: 0,
       page: 1,
-      limit: 20,
+      limit: 10,
     });
   });
 

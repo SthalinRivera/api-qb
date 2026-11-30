@@ -1,3 +1,4 @@
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import {
   Controller,
   Get,
@@ -24,7 +25,7 @@ import {
   destinosDisponibles,
 } from './reglas-opciones';
 
-export class OpcionesFlujoQuery {
+export class OpcionesFlujoQuery extends PaginationQueryDto {
   @IsOptional() @Matches(/^\d{6}$/) origen?: string;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) operacion?: number;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) detalle?: number;

@@ -1,3 +1,4 @@
+import { ListQueryDto } from '../../common/dto/list-query.dto';
 import { Controller, Get, Post, Put, Body, Patch, Param, Query, ParseIntPipe } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { RolesUsuariosService } from './roles-usuarios.service';
@@ -18,9 +19,9 @@ export class RolesUsuariosController {
 
   @Get()
   @ApiOperation({ summary: 'Listar roles (opcionalmente filtrar por estado)' })
-  findAll(@Query('estado') estado?: string) {
-    const estadoBool = estado === 'true' ? true : estado === 'false' ? false : undefined;
-    return this.rolesService.findAll(estadoBool);
+  findAll(@Query() query: ListQueryDto) {
+    const estadoBool = query.estado === 'true' ? true : query.estado === 'false' ? false : undefined;
+    return this.rolesService.findAll(estadoBool, query);
   }
 
   @Get(':id')

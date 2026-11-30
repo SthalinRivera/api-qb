@@ -1,3 +1,4 @@
+import { paginate } from '../../common/shared/pagination';
 import { QueryPuestosDto } from './dto/query-puestos.dto';
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../../config/prisma/prisma.service';
@@ -39,15 +40,16 @@ export class PuestosService {
     if (mercadoId) where.id_lugar = BigInt(mercadoId);
     if (query?.id_ubigeo || query?.tipo_lugar) where.lugares_operativos = { id_ubigeo: query.id_ubigeo, tipo_lugar: query.tipo_lugar };
     if (query?.buscar) where.OR = [{ codigo_puesto: { contains: query.buscar, mode: 'insensitive' } }, { referencia: { contains: query.buscar, mode: 'insensitive' } }];
-    return this.prisma.scoped.puestos.findMany({
+    return paginate(query, range => this.prisma.scoped.puestos.findMany({
+      ...range,
       where,
       include: {
         lugares_operativos: {
           include: { distritos: true },
         },
       },
-      orderBy: { codigo_puesto: 'asc' },
-    });
+      orderBy: [{ codigo_puesto: 'asc' }, { id_puesto: 'asc' }],
+    }), () => this.prisma.scoped.puestos.count({ where }));
   }
 
   async findOne(id: number, empresaId?: number) {

@@ -1,5 +1,5 @@
 import { Matches } from 'class-validator';
-import { IsOptional, IsString, IsInt, Min, IsIn } from 'class-validator';
+import { IsOptional, IsString, IsInt, Min, Max, IsIn } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class QueryClientesDto {
@@ -14,6 +14,7 @@ export class QueryClientesDto {
     @IsInt()
     @Min(1)
     @Type(() => Number)
+    @Max(100)
     limit?: number = 10;
 
     @IsOptional()

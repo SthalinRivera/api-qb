@@ -1,3 +1,5 @@
+import { paginate } from '../../common/shared/pagination';
+import { ListQueryDto } from '../../common/dto/list-query.dto';
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../../config/prisma/prisma.service';
 import { CreateCalidadDto } from './dto/create-calidade.dto';
@@ -24,16 +26,18 @@ export class CalidadesService {
     });
   }
 
-  async findAll(empresaId: number, estado?: boolean) {
+  async findAll(empresaId: number, estado?: boolean, query: ListQueryDto = new ListQueryDto()) {
     const where: any = {
       id_empresa: BigInt(empresaId),
     };
     if (estado !== undefined) where.estado = estado;
-    return this.prisma.scoped.calidades.findMany({
+    if (query.buscar) where.nombre = { contains: query.buscar, mode: 'insensitive' };
+    return paginate(query, range => this.prisma.scoped.calidades.findMany({
+      ...range,
       where,
       include: { empresas: true },
-      orderBy: { nombre: 'asc' },
-    });
+      orderBy: [{ nombre: 'asc' }, { id_calidad: 'asc' }],
+    }), () => this.prisma.scoped.calidades.count({ where }));
   }
 
   async findOne(id: number, empresaId?: number) {

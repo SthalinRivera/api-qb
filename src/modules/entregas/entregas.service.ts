@@ -1,4 +1,5 @@
 import { validarEntrega } from './validar-entrega';
+import type { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
 
 import {
   Injectable,
@@ -223,7 +224,7 @@ export class EntregasService {
       where.fecha_entrega = { gte: start, lt: end };
     }
     const page = query.page ?? 1;
-    const limit = query.limit ?? 20;
+    const limit = query.limit ?? 10;
     const [data, total] = await Promise.all([
       this.prisma.scoped.entregas.findMany({
         where,
@@ -238,7 +239,7 @@ export class EntregasService {
       }),
       this.prisma.scoped.entregas.count({ where }),
     ]);
-    return { data, total, page, limit };
+    return { data, total, page, limit } satisfies PaginatedResult<(typeof data)[number]>;
   }
 
   async findTransitPending(query: QueryEntregasDto) {

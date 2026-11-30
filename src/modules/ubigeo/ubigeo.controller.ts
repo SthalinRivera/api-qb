@@ -1,9 +1,10 @@
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { UbigeoPipe } from '../../common/pipes/ubigeo.pipe';
 import { Controller, Get, Query, Param, NotFoundException } from '@nestjs/common';
 import { IsOptional, IsString, Matches, IsIn } from 'class-validator';
 import { PrismaService } from '../../config/prisma/prisma.service';
 
-export class QueryUbigeoDto {
+export class QueryUbigeoDto extends PaginationQueryDto {
   @IsOptional() @IsIn(['true', 'false']) empresa?: string;
   @IsOptional() @Matches(/^\d{2}$/) id_departamento?: string;
   @IsOptional() @Matches(/^\d{4}$/) id_provincia?: string;

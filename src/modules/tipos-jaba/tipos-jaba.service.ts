@@ -1,3 +1,5 @@
+import { paginate } from '../../common/shared/pagination';
+import { ListQueryDto } from '../../common/dto/list-query.dto';
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../../config/prisma/prisma.service';
 import { CreateTipoJabaDto } from './dto/create-tipos-jaba.dto';
@@ -25,13 +27,15 @@ export class TiposJabaService {
     });
   }
 
-  async findAll(empresaId: number, estado?: boolean) {
+  async findAll(empresaId: number, estado?: boolean, query: ListQueryDto = new ListQueryDto()) {
     const where: any = { id_empresa: BigInt(empresaId) };
     if (estado !== undefined) where.estado = estado;
-    return this.prisma.scoped.tipos_jaba.findMany({
+    if (query.buscar) where.nombre = { contains: query.buscar, mode: 'insensitive' };
+    return paginate(query, range => this.prisma.scoped.tipos_jaba.findMany({
+      ...range,
       where,
-      orderBy: { nombre: 'asc' },
-    });
+      orderBy: [{ nombre: 'asc' }, { id_tipo_jaba: 'asc' }],
+    }), () => this.prisma.scoped.tipos_jaba.count({ where }));
   }
 
   async findOne(id: number, empresaId?: number) {

@@ -1,9 +1,7 @@
-import { IsOptional, IsIn, IsInt, Min, Max, IsDateString } from 'class-validator';
-import { Type } from 'class-transformer';
+import { IsOptional, IsIn, IsDateString } from 'class-validator';
+import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
 import { ESTADOS_OPERACION } from '../estados-operacion';
-export class QueryOperacionesCargaDto {
+export class QueryOperacionesCargaDto extends PaginationQueryDto {
   @IsOptional() @IsIn(ESTADOS_OPERACION) estado?: string;
   @IsOptional() @IsDateString() fecha?: string;
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1) page: number = 1;
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100) limit: number = 20;
 }

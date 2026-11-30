@@ -46,6 +46,7 @@ describe('EntregasService: secuencia y saldos', () => {
         findMany: jest.fn(async () => []),
       },
       entregas: {
+        count: jest.fn(async () => 0),
         create: jest.fn(async ({ data }: any) => ({
           ...data,
           id_entrega: 42n,

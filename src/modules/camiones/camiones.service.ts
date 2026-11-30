@@ -1,3 +1,5 @@
+import { paginate } from '../../common/shared/pagination';
+import { ListQueryDto } from '../../common/dto/list-query.dto';
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../../config/prisma/prisma.service';
 import { CreateCamionDto } from './dto/create-camione.dto';
@@ -25,14 +27,16 @@ export class CamionesService {
     });
   }
 
-  async findAll(empresaId: number, estado?: boolean) {
+  async findAll(empresaId: number, estado?: boolean, query: ListQueryDto = new ListQueryDto()) {
     const where: any = { id_empresa: BigInt(empresaId) };
     if (estado !== undefined) where.estado = estado;
-    return this.prisma.scoped.camiones.findMany({
+    if (query.buscar) where.placa = { contains: query.buscar, mode: 'insensitive' };
+    return paginate(query, range => this.prisma.scoped.camiones.findMany({
+      ...range,
       where,
       include: { empresas: true },
-      orderBy: { placa: 'asc' },
-    });
+      orderBy: [{ placa: 'asc' }, { id_camion: 'asc' }],
+    }), () => this.prisma.scoped.camiones.count({ where }));
   }
 
   async findOne(id: number, empresaId?: number) {

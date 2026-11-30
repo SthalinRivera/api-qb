@@ -1,3 +1,5 @@
+import { paginate } from '../../common/shared/pagination';
+import { ListQueryDto } from '../../common/dto/list-query.dto';
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../../config/prisma/prisma.service';
 import { CreateLugarOperativoDto } from './dto/create-lugar-operativo.dto';
@@ -52,9 +54,14 @@ export class LugaresOperativosService {
       return { ...lugar, estado_catalogo: lugar.estado, estado: dto.estado ?? true };
     });
   }
-  async findAll(empresaId: number, estado?: boolean) {
+  async findAll(empresaId: number, estado?: boolean, query: ListQueryDto = new ListQueryDto()) {
     this.empresa(empresaId);
-    return (await this.prisma.scoped.lugares_operativos.findMany({ where: { empresa_lugares: { some: { id_empresa: this.prisma.empresaId, estado } } }, include: this.include(), orderBy: { nombre: 'asc' } })).map(lugar => this.present(lugar));
+    const where = { empresa_lugares: { some: { id_empresa: this.prisma.empresaId, estado } },
+      ...(query.buscar ? { nombre: { contains: query.buscar, mode: 'insensitive' as const } } : {}) };
+    const result = await paginate(query, range => this.prisma.scoped.lugares_operativos.findMany({
+      where, ...range, include: this.include(), orderBy: [{ nombre: 'asc' }, { id_lugar: 'asc' }],
+    }), () => this.prisma.scoped.lugares_operativos.count({ where }));
+    return { ...result, data: result.data.map(lugar => this.present(lugar)) };
   }
   async findOne(id: number, empresaId?: number) {
     this.empresa(empresaId);

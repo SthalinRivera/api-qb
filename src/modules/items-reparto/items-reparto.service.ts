@@ -1,3 +1,4 @@
+import { paginate } from '../../common/shared/pagination';
 import { validarReceptor } from '../opciones-flujo/reglas-opciones';
 import { operacionAbierta } from '../operaciones-carga/estados-operacion';
 import { actorActual, exigirSupervisor } from '../../common/security/request-context';
@@ -88,7 +89,8 @@ export class ItemsRepartoService {
     if (query.id_puesto) where.id_puesto = BigInt(query.id_puesto);
     if (query.seccion) where.seccion = query.seccion;
 
-    const items = await this.prisma.scoped.items_reparto.findMany({
+    const result = await paginate(query, range => this.prisma.scoped.items_reparto.findMany({
+      ...range,
       where,
       include: {
         detalle_carga: {
@@ -114,10 +116,11 @@ export class ItemsRepartoService {
           },
         },
       },
-      orderBy: { orden_entrega: 'asc' },
-    });
+      orderBy: [{ orden_entrega: 'asc' }, { id_item_reparto: 'asc' }],
+    }), () => this.prisma.scoped.items_reparto.count({ where }));
+    const items = result.data;
 
-    if (items.length === 0) return items;
+    if (items.length === 0) return result;
 
     // Obtener las guías vinculadas directamente a los items obtenidos
     // Usamos la relación explícita id_item_reparto para evitar cualquier
@@ -144,11 +147,12 @@ export class ItemsRepartoService {
       }
     }
 
-    return items.map((item) => ({
+    const data = items.map((item) => ({
       ...item,
       guia_asociada: guiaPorItem.get(String(item.id_item_reparto)) || null,
     }));
-  }
+  return { ...result, data };
+}
   async findOne(id: number) {
     const item = await this.prisma.scoped.items_reparto.findUnique({
       where: { id_item_reparto: BigInt(id) },

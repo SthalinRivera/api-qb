@@ -40,8 +40,7 @@ describe('Reordenamiento de módulos', () => {
     });
     expect(prisma.scoped.$transaction).toHaveBeenCalledTimes(1);
     expect(modulos.findMany).toHaveBeenCalledWith({
-      where: {},
-      orderBy: [{ id_categoria: 'asc' }, { orden: 'asc' }],
+      orderBy: [{ id_categoria: 'asc' }, { orden: 'asc' }, { id_modulo: 'asc' }],
       include: { categorias: true },
     });
   });

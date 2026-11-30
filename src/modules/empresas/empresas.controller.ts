@@ -1,3 +1,5 @@
+import { Query } from '@nestjs/common';
+import { ListQueryDto } from '../../common/dto/list-query.dto';
 import { Controller, Get, Post, Body, Patch, Param, ParseIntPipe, Put } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody } from '@nestjs/swagger';
 import { EmpresasService } from './empresas.service';
@@ -21,8 +23,8 @@ export class EmpresasController {
   @Get()
   @ApiOperation({ summary: 'Listar todas las empresas' })
   @ApiResponse({ status: 200, description: 'Lista de empresas', type: [Empresa] })
-  findAll(): Promise<Empresa[]> {
-    return this.empresasService.findAll();
+  findAll(@Query() query: ListQueryDto) {
+    return this.empresasService.findAll(query);
   }
 
   @Get(':id')

@@ -1,3 +1,4 @@
+import 'reflect-metadata';
 import { OpcionesFlujoController } from './opciones-flujo.controller';
 import { validarReceptor } from './reglas-opciones';
 import { DetalleCargaService } from '../detalle-carga/detalle-carga.service';

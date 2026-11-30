@@ -1,3 +1,5 @@
+import { paginate } from '../../common/shared/pagination';
+import { ListQueryDto } from '../../common/dto/list-query.dto';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../config/prisma/prisma.service';
 import { CreateEmpresaDto } from './dto/create-empresa.dto';
@@ -31,12 +33,13 @@ export class EmpresasService {
     return this.toNumber(newEmpresa);
   }
 
-  async findAll(): Promise<Empresa[]> {
-    const empresas = await this.prisma.scoped.empresas.findMany({
-      orderBy: { id_empresa: 'asc' },
-    });
-    return empresas.map(e => this.toNumber(e));
-  }
+  async findAll(query: ListQueryDto = new ListQueryDto()) {
+ const where = { ...(query.estado && query.estado !== 'todos' ? { estado: query.estado === 'true' } : {}),
+ ...(query.buscar ? { razon_social: { contains: query.buscar, mode: 'insensitive' as const } } : {}) };
+ const result = await paginate(query, range => this.prisma.scoped.empresas.findMany({ where, ...range, orderBy: { id_empresa: 'asc' } }),
+ () => this.prisma.scoped.empresas.count({ where }));
+ return { ...result, data: result.data.map(e => this.toNumber(e)) };
+}
 
   async findOne(id: number): Promise<Empresa> {
     const empresa = await this.prisma.scoped.empresas.findUnique({

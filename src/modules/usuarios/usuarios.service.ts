@@ -1,3 +1,5 @@
+import { paginate } from '../../common/shared/pagination';
+import { ListQueryDto } from '../../common/dto/list-query.dto';
 import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../../config/prisma/prisma.service';
 import { CreateUsuarioDto } from './dto/create-usuario.dto';
@@ -166,15 +168,21 @@ export class UsuariosService {
     });
   }
 
-  async findAll() {
-    return this.prisma.scoped.usuarios.findMany({
+  async findAll(query: ListQueryDto = new ListQueryDto()) {
+    const where: any = {};
+    if (query.estado && query.estado !== 'todos') where.estado = query.estado === 'true';
+    if (query.buscar) where.nombres = { contains: query.buscar, mode: 'insensitive' };
+    return paginate(query, range => this.prisma.scoped.usuarios.findMany({
+      ...range,
+      where,
+
       include: {
         empresas: true,
         distritos: true,
         usuarios_roles: { include: { roles_usuarios: true } },
       },
       orderBy: { id_usuario: 'asc' },
-    });
+    }), () => this.prisma.scoped.usuarios.count({ where }));
   }
 
   async findOne(id: number) {

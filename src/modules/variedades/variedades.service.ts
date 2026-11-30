@@ -1,3 +1,5 @@
+import { paginate } from '../../common/shared/pagination';
+import { ListQueryDto } from '../../common/dto/list-query.dto';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../config/prisma/prisma.service';
 import { CreateVariedadDto } from './dto/create-variedade.dto';
@@ -30,14 +32,16 @@ export class VariedadesService {
     });
   }
 
-  async findAll(estado?: boolean) {
+  async findAll(estado?: boolean, query: ListQueryDto = new ListQueryDto()) {
     const where: any = {};
     if (estado !== undefined) where.estado = estado;
-    return this.prisma.scoped.variedades.findMany({
+    if (query.buscar) where.nombre = { contains: query.buscar, mode: 'insensitive' };
+    return paginate(query, range => this.prisma.scoped.variedades.findMany({
+      ...range,
       where,
       include: { frutas: true, empresas: true },
-      orderBy: { nombre: 'asc' },
-    });
+      orderBy: [{ nombre: 'asc' }, { id_variedad: 'asc' }],
+    }), () => this.prisma.scoped.variedades.count({ where }));
   }
 
   async findByFruta(frutaId: number, estado?: boolean) {

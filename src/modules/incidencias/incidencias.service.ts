@@ -1,3 +1,4 @@
+import { paginate } from '../../common/shared/pagination';
 // src/modules/incidencias/incidencias.service.ts
 import { BadRequestException, Injectable, NotFoundException, InternalServerErrorException } from '@nestjs/common';
 import { PrismaService } from '../../config/prisma/prisma.service';
@@ -162,14 +163,16 @@ export class IncidenciasService {
       }
     }
 
-    const incidencias = await this.prisma.scoped.incidencias.findMany({
+    const result = await paginate(query, range => this.prisma.scoped.incidencias.findMany({
+      ...range,
       where,
       include: {
         empresas: true,
         usuarios: true,
       },
-      orderBy: { fecha_incidencia: 'desc' },
-    });
+      orderBy: [{ fecha_incidencia: 'desc' }, { id_incidencia: 'desc' }],
+    }), () => this.prisma.scoped.incidencias.count({ where }));
+    const incidencias = result.data;
 
     const ids = incidencias.map(i => i.id_incidencia);
     const evidencias = await this.prisma.scoped.evidencias.findMany({
@@ -188,7 +191,7 @@ export class IncidenciasService {
       evidenciasPorIncidencia.get(key)!.push(ev);
     }
 
-    return incidencias.map(inc => {
+    const data = incidencias.map(inc => {
       const incidenciaId = Number(inc.id_incidencia);
       const evidenciasDeIncidencia = evidenciasPorIncidencia.get(incidenciaId) || [];
       return {
@@ -196,7 +199,8 @@ export class IncidenciasService {
         evidencias: evidenciasDeIncidencia,
       };
     });
-  }
+  return { ...result, data };
+}
 
   // ============================================================
   // OBTENER una incidencia por ID con sus evidencias

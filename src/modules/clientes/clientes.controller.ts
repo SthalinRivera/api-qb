@@ -38,15 +38,12 @@ export class ClientesController {
 
   @Get()
   findAll(@Query() query: QueryClientesDto) {
-    if (query.page) {
-      return this.clientesService.findAllPaginated(query);
-    }
-    return this.clientesService.findAll(query.buscar, query);
+    return this.clientesService.findAllPaginated(query);
   }
 
   @Get('all')
   findAllWithoutPagination(@Query() query: QueryClientesDto) {
-    return this.clientesService.findAll(query.buscar, query);
+    return this.clientesService.findAllPaginated(query);
   }
 
   @Get('asignaciones-puestos')

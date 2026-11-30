@@ -1,3 +1,4 @@
+import { ListQueryDto } from '../../common/dto/list-query.dto';
 import { Controller, Get, Post, Body, Patch, Param, Query, ParseIntPipe, Put } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiBody } from '@nestjs/swagger';
 import { FrutasService } from './frutas.service';
@@ -18,9 +19,9 @@ export class FrutasController {
 
   @Get()
   @ApiOperation({ summary: 'Listar frutas (opcionalmente filtrar por estado)' })
-  findAll(@Query('estado') estado?: string) {
-    const estadoBool = estado === 'true' ? true : estado === 'false' ? false : undefined;
-    return this.frutasService.findAll(estadoBool);
+  findAll(@Query() query: ListQueryDto) {
+    const estadoBool = query.estado === 'true' ? true : query.estado === 'false' ? false : undefined;
+    return this.frutasService.findAll(estadoBool, query);
   }
 
   @Get(':id')

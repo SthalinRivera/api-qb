@@ -1,3 +1,4 @@
+import { paginate } from '../../common/shared/pagination';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../config/prisma/prisma.service';
 import { CreateRecuperacionDto } from './dto/create-recuperacion.dto';
@@ -60,7 +61,8 @@ export class JabasService {
 
     // Filtrado por empresa ya aplicado arriba. No existe id_cliente en usuarios.
 
-    return this.prisma.scoped.jabas_por_pagar.findMany({
+    return paginate(params, range => this.prisma.scoped.jabas_por_pagar.findMany({
+      ...range,
       where,
       include: {
         clientes: true,
@@ -85,8 +87,8 @@ export class JabasService {
           orderBy: { fecha_devolucion: 'desc' },
         },
       },
-      orderBy: { fecha_origen: 'desc' },
-    });
+      orderBy: [{ fecha_origen: 'desc' }, { id_jaba_pagar: 'desc' }],
+    }), () => this.prisma.scoped.jabas_por_pagar.count({ where }));
   }
 
   async obtenerJabaPagar(id: number, empresaId: number, usuarioId?: number, roles?: string[]) {
@@ -146,7 +148,8 @@ export class JabasService {
 
     // Filtrado por empresa ya aplicado arriba. No existe id_cliente en usuarios.
 
-    return this.prisma.scoped.jabas_por_cobrar.findMany({
+    return paginate(params, range => this.prisma.scoped.jabas_por_cobrar.findMany({
+      ...range,
       where,
       include: {
         tipos_jaba: true,
@@ -167,7 +170,7 @@ export class JabasService {
         },
       },
       orderBy: { fecha_origen: 'desc' },
-    });
+    }), () => this.prisma.scoped.jabas_por_cobrar.count({ where }));
   }
 
   async obtenerJabaCobrar(id: number, empresaId: number, usuarioId?: number, roles?: string[]) {

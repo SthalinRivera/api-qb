@@ -5,6 +5,7 @@ import { CreateGuiaOperativaDto } from './dto/create-guias-operativa.dto';
 import { UpdateGuiaOperativaDto } from './dto/update-guias-operativa.dto';
 import { QueryGuiasOperativasDto } from './dto/query-guias-operativas.dto';
 import { Prisma } from '@prisma/client';
+import type { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
 // Elimina importaciones de CreateGuiaDetalleDto, UpdateGuiaDetalleDto
 
 @Injectable()
@@ -97,7 +98,7 @@ export class GuiasOperativasService {
   async findAll(query: QueryGuiasOperativasDto) {
     const where = this.filtrosListado(query);
     const page = query.page ?? 1;
-    const limit = query.limit ?? 20;
+    const limit = query.limit ?? 10;
     const [data, total] = await Promise.all([
       this.prisma.scoped.guias_operativas.findMany({
         where,
@@ -108,7 +109,7 @@ export class GuiasOperativasService {
       }),
       this.prisma.scoped.guias_operativas.count({ where }),
     ]);
-    return { data, total, page, limit };
+    return { data, total, page, limit } satisfies PaginatedResult<(typeof data)[number]>;
   }
 
   async resumen(query: QueryGuiasOperativasDto) {

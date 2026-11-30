@@ -1,3 +1,4 @@
+import { paginate } from '../../common/shared/pagination';
 import { clienteValido, destinosDisponibles, usuarioValido, validarReceptor } from '../opciones-flujo/reglas-opciones';
 import { validarTransicion } from './estados-operacion';
 import { resumenReparto } from './resumen-reparto';
@@ -74,7 +75,8 @@ export class OperacionesCargaService {
       where.fecha_carga = { gte: startDate, lt: endDate };
     }
 
-    return this.prisma.scoped.operaciones_carga.findMany({
+    return paginate(query, range => this.prisma.scoped.operaciones_carga.findMany({
+      ...range,
       where,
       orderBy: { fecha_carga: 'desc' }, // Más recientes primero
       include: {
@@ -84,7 +86,7 @@ export class OperacionesCargaService {
         usuarios_operaciones_carga_id_encargado_cargaTousuarios: true,
         usuarios_operaciones_carga_id_repartidor_asignadoTousuarios: true,
       },
-    });
+    }), () => this.prisma.scoped.operaciones_carga.count({ where }));
   }
 
   async findOne(id: number) {
@@ -224,7 +226,7 @@ export class OperacionesCargaService {
 
   async resumenRepartos(query: QueryOperacionesCargaDto) {
     const where = { estado: query.estado, ...(query.fecha ? { fecha_carga: new Date(query.fecha) } : {}) };
-    const page = query.page || 1, limit = query.limit || 20;
+    const page = query.page || 1, limit = query.limit || 10;
     const [total, operaciones] = await this.prisma.scoped.$transaction([
       this.prisma.scoped.operaciones_carga.count({ where }),
       this.prisma.scoped.operaciones_carga.findMany({ where, skip: (page - 1) * limit, take: limit, orderBy: [{ fecha_carga: 'desc' }, { id_operacion: 'desc' }], include: {

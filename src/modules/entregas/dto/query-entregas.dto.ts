@@ -3,12 +3,11 @@ import {
   IsInt,
   IsString,
   IsDateString,
-  Min,
-  Max,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
 
-export class QueryEntregasDto {
+export class QueryEntregasDto extends PaginationQueryDto {
   @IsOptional()
   @Type(() => Number)
   @IsInt()
@@ -41,16 +40,4 @@ export class QueryEntregasDto {
   @IsString()
   estado_entrega?: string;
 
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page: number = 1;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100)
-  limit: number = 20;
 }

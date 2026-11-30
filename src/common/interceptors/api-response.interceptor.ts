@@ -1,6 +1,7 @@
 import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { map } from 'rxjs/operators';
+import { paginateCollection, paginationParams } from '../shared/pagination';
 export function serializeApi(value: any, key = ''): any {
   if (value == null) return value ?? null;
   if (typeof value === 'number' && /^id(?:_|$)/.test(key)) return String(value);
@@ -22,6 +23,12 @@ export function apiSuccess(payload: any, statusCode: number) {
 @Injectable()
 export class ApiResponseInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler) {
-    return next.handle().pipe(map(data => apiSuccess(data, context.switchToHttp().getResponse().statusCode)));
+    const request = context.switchToHttp().getRequest();
+    const isListRequest = request.method === 'GET';
+    if (isListRequest) paginationParams(request.query);
+    return next.handle().pipe(map(data => apiSuccess(
+      isListRequest && Array.isArray(data) ? paginateCollection(data, request.query || {}) : data,
+      context.switchToHttp().getResponse().statusCode,
+    )));
   }
 }

@@ -1,7 +1,8 @@
+import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
 import { IsOptional, IsInt, IsString } from 'class-validator';
 import { Type } from 'class-transformer';
 
-export class QueryItemsRepartoDto {
+export class QueryItemsRepartoDto extends PaginationQueryDto {
     @IsOptional()
     @Type(() => Number)
     @IsInt()

@@ -1,3 +1,5 @@
+import { paginate } from '../../common/shared/pagination';
+import { ListQueryDto } from '../../common/dto/list-query.dto';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../config/prisma/prisma.service';
 import { CreateRolDto } from './dto/create-roles-usuario.dto';
@@ -17,14 +19,16 @@ export class RolesUsuariosService {
     });
   }
 
-  async findAll(estado?: boolean) {
+  async findAll(estado?: boolean, query: ListQueryDto = new ListQueryDto()) {
     const where: any = {};
     if (estado !== undefined) where.estado = estado;
-    return this.prisma.scoped.roles_usuarios.findMany({
+    if (query.buscar) where.nombre = { contains: query.buscar, mode: 'insensitive' };
+    return paginate(query, range => this.prisma.scoped.roles_usuarios.findMany({
+      ...range,
       where,
-      orderBy: { id_rol_usuario: 'asc' },
+      orderBy: [{ id_rol_usuario: 'asc' }, { id_rol_usuario: 'asc' }],
       include: { usuarios_roles: true },
-    });
+    }), () => this.prisma.scoped.roles_usuarios.count({ where }));
   }
 
   async findOne(id: number) {

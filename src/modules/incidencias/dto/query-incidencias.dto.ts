@@ -1,6 +1,7 @@
+import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
 import { IsOptional, IsString, IsDateString } from 'class-validator';
 
-export class QueryIncidenciasDto {
+export class QueryIncidenciasDto extends PaginationQueryDto {
     @IsOptional()
     @IsString()
     estado?: string;

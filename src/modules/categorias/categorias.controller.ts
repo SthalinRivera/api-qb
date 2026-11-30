@@ -1,3 +1,4 @@
+import { ListQueryDto } from '../../common/dto/list-query.dto';
 import { Controller, Get, Post, Put, Delete, Body, Patch, Param, Query, ParseIntPipe } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { CategoriasService } from './categorias.service';
@@ -18,9 +19,9 @@ export class CategoriasController {
 
     @Get()
     @ApiOperation({ summary: 'Listar categorías' })
-    findAll(@Query('estado') estado?: string) {
-        const estadoBool = estado === 'true' ? true : estado === 'false' ? false : undefined;
-        return this.categoriasService.findAll(estadoBool);
+    findAll(@Query() query: ListQueryDto) {
+        const estadoBool = query.estado === 'true' ? true : query.estado === 'false' ? false : undefined;
+        return this.categoriasService.findAll(estadoBool, query);
     }
 
     @Patch('reorder')

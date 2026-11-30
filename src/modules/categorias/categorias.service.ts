@@ -1,3 +1,5 @@
+import { paginate } from '../../common/shared/pagination';
+import { ListQueryDto } from '../../common/dto/list-query.dto';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../config/prisma/prisma.service';
 import { CreateCategoriaDto } from './dto/create-categoria.dto';
@@ -21,14 +23,16 @@ export class CategoriasService {
         });
     }
 
-    async findAll(estado?: boolean) {
+    async findAll(estado?: boolean, query: ListQueryDto = new ListQueryDto()) {
         const where: any = {};
         if (estado !== undefined) where.estado = estado;
-        return this.prisma.scoped.categorias.findMany({
+        if (query.buscar) where.nombre = { contains: query.buscar, mode: 'insensitive' };
+    return paginate(query, range => this.prisma.scoped.categorias.findMany({
+      ...range,
             where,
-            orderBy: { orden: 'asc' },
+            orderBy: [{ orden: 'asc' }, { id_categoria: 'asc' }],
             include: { modulos: { orderBy: { orden: 'asc' } } },
-        });
+        }), () => this.prisma.scoped.categorias.count({ where }));
     }
 
     async findOne(id: number) {
@@ -71,7 +75,7 @@ export class CategoriasService {
             }),
         );
         await this.prisma.scoped.$transaction(operations);
-        return this.findAll();
+        return this.prisma.scoped.categorias.findMany({ orderBy: [{ orden: 'asc' }, { id_categoria: 'asc' }], include: { modulos: { orderBy: { orden: 'asc' } } } });
     }
 
     async remove(id: number) {

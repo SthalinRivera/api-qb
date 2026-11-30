@@ -1,3 +1,4 @@
+import 'reflect-metadata';
 import { UbigeoController } from './ubigeo.controller';
 describe('Zonas de la empresa autenticada', () => {
   it('filtra por vínculos y lugares activos sin duplicar distritos', async () => {

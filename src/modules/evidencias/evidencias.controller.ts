@@ -1,3 +1,4 @@
+import { ListQueryDto } from '../../common/dto/list-query.dto';
 import { IsEnum, IsInt, Min } from 'class-validator';
 import { Type } from 'class-transformer';
 import { TipoEntidadEvidencia } from '../../common/enums';
@@ -34,9 +35,9 @@ export class EvidenciasController {
   ) {}
 
   @Get()
-  async findAll(@Req() req: any) {
+  async findAll(@Req() req: any, @Query() query: ListQueryDto) {
     const profile = await this.authService.getProfile({ user: req.user });
-    return this.evidenciasService.findAll(profile.id_empresa);
+    return this.evidenciasService.findAll(profile.id_empresa, query);
   }
 
   @Get('entity')

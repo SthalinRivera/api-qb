@@ -11,7 +11,7 @@ import { UpdateClienteDto } from './dto/update-cliente.dto';
 import { ClienteUbicacionDto } from './dto/cliente-ubicacion.dto';
 import { AsignarPuestoDto } from './dto/asignar-puesto.dto';
 import { QueryClientesDto } from './dto/query-clientes.dto';
-import { PaginatedResult } from './interfaces/paginated-result.interface';
+import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
 import { Prisma } from '@prisma/client';
 import { UpdateFullClienteDto } from './dto/update-full-cliente.dto';
 import { CreateFullClienteDto } from './dto/create-full-cliente.dto';
@@ -200,13 +200,13 @@ export class ClientesService {
     });
   }
 
-  async findAllPaginated(query: QueryClientesDto): Promise<PaginatedResult<any> & { activos: number; inactivos: number }> {
+  async findAllPaginated(query: QueryClientesDto): Promise<PaginatedResult<any>> {
     const { page = 1, limit = 10, buscar, estado = 'todos', tipo_relacion = 'todos', id_ubigeo } = query;
     const skip = (page - 1) * limit;
 
     const where = this.buildListWhere(buscar, estado, tipo_relacion, id_ubigeo);
 
-    const [data, total, activos, inactivos] = await Promise.all([
+    const [data, total] = await Promise.all([
       this.prisma.scoped.clientes.findMany({
         where,
         include: this.getClienteIncludeForList(),
@@ -215,18 +215,13 @@ export class ClientesService {
         take: limit,
       }),
       this.prisma.scoped.clientes.count({ where }),
-      this.prisma.scoped.clientes.count({ where: { ...this.buildListWhere(buscar, undefined, tipo_relacion, id_ubigeo), estado: true } }),
-      this.prisma.scoped.clientes.count({ where: { ...this.buildListWhere(buscar, undefined, tipo_relacion, id_ubigeo), estado: false } }),
     ]);
 
     return {
       data,
       total,
-      activos,
-      inactivos,
       page,
       limit,
-      totalPages: Math.ceil(total / limit),
     };
   }
 

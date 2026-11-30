@@ -29,9 +29,13 @@ export class LogsActividadController {
     @Query('id_usuario') id_usuario?: string,
     @Query('fechaDesde') fechaDesde?: string,
     @Query('fechaHasta') fechaHasta?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
   ) {
     const profile = await this.authService.getProfile({ user: req.user });
     return this.logsActividadService.findAll(profile.id_empresa, {
+      page: page === undefined ? undefined : Number(page),
+      limit: limit === undefined ? undefined : Number(limit),
       tabla,
       id_usuario: id_usuario ? parseInt(id_usuario) : undefined,
       fechaDesde,

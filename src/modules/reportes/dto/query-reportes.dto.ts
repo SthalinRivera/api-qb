@@ -1,9 +1,10 @@
+import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
 import { Matches } from 'class-validator';
 import { IsOptional, IsString, IsDateString, IsEnum, IsNumber } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
-export class QueryReportesDto {
+export class QueryReportesDto extends PaginationQueryDto {
   @ApiPropertyOptional({ description: 'Fecha de inicio (YYYY-MM-DD)' })
   @IsOptional()
   @IsDateString()

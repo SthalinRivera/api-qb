@@ -1,3 +1,5 @@
+import { Query } from '@nestjs/common';
+import { ListQueryDto } from '../../common/dto/list-query.dto';
 import { Controller, Get, Post, Body, Put, Param, Delete, Patch, ParseIntPipe, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiBearerAuth } from '@nestjs/swagger';
 import { UsuariosService } from './usuarios.service';
@@ -26,8 +28,8 @@ export class UsuariosController {
 
   @Get()
   @ApiOperation({ summary: 'Listar todos los usuarios' })
-  findAll() {
-    return this.usuariosService.findAll();
+  findAll(@Query() query: ListQueryDto) {
+    return this.usuariosService.findAll(query);
   }
 
   @Post('full')

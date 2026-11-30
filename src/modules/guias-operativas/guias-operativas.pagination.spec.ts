@@ -37,7 +37,7 @@ describe('Listado paginado de guías', () => {
     guias.findMany.mockResolvedValue([]);
     guias.count.mockResolvedValue(0);
     expect(await service.findAll(new QueryGuiasOperativasDto()))
-      .toEqual({ data: [], total: 0, page: 1, limit: 20 });
+      .toEqual({ data: [], total: 0, page: 1, limit: 10 });
     expect(guias.count).toHaveBeenCalledWith({ where: {} });
   });
 

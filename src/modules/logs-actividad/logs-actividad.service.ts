@@ -1,3 +1,4 @@
+import { paginate } from '../../common/shared/pagination';
 // src/modules/logs-actividad/logs-actividad.service.ts
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../config/prisma/prisma.service';
@@ -6,7 +7,7 @@ import { PrismaService } from '../../config/prisma/prisma.service';
 export class LogsActividadService {
   constructor(private prisma: PrismaService) {}
 
-  async findAll(empresaId: number, filters?: { tabla?: string; id_usuario?: number; fechaDesde?: string; fechaHasta?: string }) {
+  async findAll(empresaId: number, filters?: { tabla?: string; id_usuario?: number; fechaDesde?: string; fechaHasta?: string; page?: number; limit?: number }) {
     const where: any = { id_empresa: empresaId };
 
     if (filters?.tabla) {
@@ -25,16 +26,16 @@ export class LogsActividadService {
       }
     }
 
-    return this.prisma.scoped.logs_actividad.findMany({
+    return paginate(filters, range => this.prisma.scoped.logs_actividad.findMany({
+      ...range,
       where,
       include: {
         usuarios: {
           select: { id_usuario: true, nombres: true, apellidos: true },
         },
       },
-      orderBy: { created_at: 'desc' },
-      take: 500,
-    });
+      orderBy: [{ created_at: 'desc' }, { id_log: 'desc' }],
+    }), () => this.prisma.scoped.logs_actividad.count({ where }));
   }
 
   async findOne(id: number) {
